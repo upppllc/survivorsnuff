@@ -3,6 +3,8 @@ import { season51Profiles } from "./data/season-51-profiles.js"
 const nameOrder = new Intl.Collator("en", { sensitivity: "base", numeric: true })
 const departureLabels = new Map([
   ["voted_out", "Voted out"],
+  ["pair_vote_out", "Voted out as a pair"],
+  ["coin_flip", "Eliminated by coin flip"],
   ["quit", "Quit"],
   ["medical_evacuation", "Medical evacuation"],
 ])

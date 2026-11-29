@@ -2,6 +2,9 @@ import assert from "node:assert/strict"
 import { readFile } from "node:fs/promises"
 import vm from "node:vm"
 import test from "node:test"
+import currentSeason from "../src/lib/data/season-51.js"
+import { applyAiredResults, getAiredEpisodes } from "../src/lib/server/season-aired-results.js"
+import { publicSeasonData, publicSeasonDate } from "../src/lib/season-public-data.js"
 const root = new URL("../", import.meta.url)
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }) }
 const strip = (source) => source.replace(/^import .*$/gm, "").replace(/export /g, "")
@@ -70,4 +73,47 @@ test("explicit spoiler POST retains private caching and default episode load rem
     season: { season_number: 51 },
     episode: { season_number: 51, episode_number: 2, air_time: "2026-09-30" },
   })
+})
+
+test("reviewed episode outcomes survive backend outages and require spoiler opt-in on direct navigation", async () => {
+  const [seasonSource, episodeSource] = await Promise.all([
+    readFile(new URL("src/lib/server/seasons.js", root), "utf8"),
+    readFile(new URL("src/routes/seasons/[season_number]/[episode_number]/episode-data.js", root), "utf8"),
+  ])
+  const getSeason = vm.runInNewContext(strip(seasonSource) + "\ngetSeason", {
+    currentSeason, applyAiredResults, getAiredEpisodes, AbortSignal, URLSearchParams, error: fail,
+    CONTIBASE_ACCESS_TOKEN: "synthetic", CONTIBASE_SEASONS_TABLE_ID: "test-seasons",
+    CONTIBASE_EPISODES_TABLE_ID: "test-episodes", CONTIBASE_CASTAWAYS_TABLE_ID: "test-castaways",
+  })
+  const loadEpisode = vm.runInNewContext(strip(episodeSource) + "\nloadEpisode", {
+    getSeason, publicSeasonDate, error: fail,
+  })
+  const unavailable = async () => Response.error()
+  const fullSeason = await getSeason(unavailable, 51)
+  const publicSeason = publicSeasonData(fullSeason)
+  assert.deepEqual(Array.from(publicSeason.episodes, (episode) => episode.episode_number), [1, 8, 9, 10])
+
+  const departuresByEpisode = [
+    [8, ["Kristin Flickinger", "Danny “Kilby” Kilby"]],
+    [9, ["Lewis Kelly"]],
+    [10, ["Maggie Nestor", "Carter Krull"]],
+  ]
+  for (const [episode_number, departures] of departuresByEpisode) {
+    const params = { season_number: 51, episode_number }
+    const { episode } = await loadEpisode(unavailable, params)
+    assert.deepEqual(JSON.parse(JSON.stringify(episode)), publicSeason.episodes.find((row) => row.episode_number === episode_number))
+    assert.deepEqual(Object.keys(episode).sort(), ["air_time", "episode_number", "season_number"])
+    const revealed = (await loadEpisode(unavailable, params, true)).episode
+    assert.deepEqual(revealed.eliminated_players, departures)
+    assert.deepEqual(revealed.joined_jury, departures)
+  }
+
+  const remote = async (url) => Response.json({ rows: new URL(url).pathname.endsWith("/test-episodes") ? [
+    { episode_number: 9, id: "synthetic-9", synopsis: "stale outcome", votes: [{ target: "synthetic vote" }], vote_tally: [{ votes: 1 }] },
+  ] : [] })
+  const { episode } = await loadEpisode(remote, { season_number: 51, episode_number: 9 }, true)
+  assert.equal(episode.id, "synthetic-9")
+  assert.match(episode.synopsis, /called fire.*water.*\$2 million.*\$1 million/)
+  assert.deepEqual(episode.votes, [])
+  assert.deepEqual(episode.vote_tally, [])
 })

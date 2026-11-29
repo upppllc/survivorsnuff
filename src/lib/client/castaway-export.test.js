@@ -202,6 +202,9 @@ test("revealed cast guides label verified departures in every grid and Letter mo
     { name: "Beth", result_order: 18, departure_reason: "medical_evacuation" },
     { name: "Carla", result_order: 21, departure_reason: "voted_out", is_on_jury: true },
     { name: "David", result_order: 20, departure_reason: "SECRET_DEPARTURE" },
+    { name: "Eli", result_order: 4, departure_reason: "pair_vote_out" },
+    { name: "Fatima", result_order: 4, departure_reason: "pair_vote_out" },
+    { name: "Grace", result_order: 3, departure_reason: "coin_flip" },
     { name: "Zoë", result_order: 1, departure_reason: "quit" },
   ]
   for (const gridColumns of [3, 4, 5, 6, 7, 8]) {
@@ -209,7 +212,7 @@ test("revealed cast guides label verified departures in every grid and Letter mo
       const options = { season, castaways: people, gridColumns, fitLetter, measure }
       const hidden = measureCastawayImage(options)
       const hiddenText = hidden.operations.flatMap((operation) => operation.lines ?? []).join(" ")
-      assert.doesNotMatch(hiddenText, /Finish:|Quit|Medical evacuation|Voted out|SECRET_DEPARTURE/)
+      assert.doesNotMatch(hiddenText, /Finish:|Quit|Medical evacuation|Voted out|Eliminated by coin flip|SECRET_DEPARTURE/)
       const revealed = measureCastawayImage({ ...options, showSpoilers: true })
       const finishes = revealed.operations.filter((operation) => operation.type === "text" && operation.lines[0].startsWith("Finish:"))
       assert.deepEqual(finishes.map((operation) => operation.lines.join(" ")), [
@@ -217,6 +220,9 @@ test("revealed cast guides label verified departures in every grid and Letter mo
         "Finish: 18 · Medical evacuation",
         "Finish: 21 · Voted out · Jury member",
         "Finish: 20",
+        "Finish: 4 · Voted out as a pair",
+        "Finish: 4 · Voted out as a pair",
+        "Finish: 3 · Eliminated by coin flip",
         "Finish: 1",
       ])
       assert.doesNotMatch(revealed.operations.flatMap((operation) => operation.lines ?? []).join(" "), /SECRET_DEPARTURE/)

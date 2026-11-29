@@ -1,7 +1,7 @@
 import { CONTIBASE_ACCESS_TOKEN, CONTIBASE_SEASONS_TABLE_ID, CONTIBASE_EPISODES_TABLE_ID, CONTIBASE_CASTAWAYS_TABLE_ID } from "$app/env/private"
 import { error } from "@sveltejs/kit"
 import currentSeason from "#lib/data/season-51.js"
-import { applyAiredResults } from "./season-aired-results.js"
+import { applyAiredResults, getAiredEpisodes } from "./season-aired-results.js"
 
 export const LATEST_SEASON = 51
 
@@ -53,9 +53,10 @@ export async function getSeason(fetch, seasonNumber) {
     readTable(fetch, "castaways", filters),
   ])
   if (number === LATEST_SEASON) {
+    const seasonEpisodes = mergeRows(currentSeason.episodes, episodes, "episode_number")
     return {
       season: { ...currentSeason.season, ...seasons?.[0] },
-      episodes: mergeRows(currentSeason.episodes, episodes, "episode_number"),
+      episodes: mergeRows(seasonEpisodes, getAiredEpisodes(number), "episode_number"),
       castaways: applyAiredResults(number, mergeRows(currentSeason.castaways, castaways, "name")),
     }
   }
