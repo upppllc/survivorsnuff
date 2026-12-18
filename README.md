@@ -56,7 +56,8 @@ and theme behavior, and style custom cast cards locally.
 Historical seasons, castaways, episodes, and recap posts come from live
 Contibase tables. `src/lib/server/seasons.js` combines current-season records
 with the verified baseline in `src/lib/data/season-51.js`. Backend edits take
-precedence; versioned photo references and source metadata remain available.
+precedence over preseason facts. Reviewed aired results override those records
+on the server. Versioned photo references and source metadata remain available.
 Current cast facts also remain available from the baseline if Contibase is
 unavailable; photos depend on Contibase storage.
 
@@ -158,9 +159,11 @@ numbers stay attached to the original picks, and red numbers show actual finishe
 Switch back to **My prediction** to use the reorder controls. Sorting never edits
 the saved prediction or URL. Hiding spoilers or navigating resets the sort.
 
-Reviewed aired placements are also kept in `src/lib/server/season-aired-results.js`
-so they remain available during backend outages. Keep outcomes in server-only
-modules, never in the client preseason facts or permanent prediction-code registry.
+All 13 episodes of season 51, final placements and jury votes are kept in
+`src/lib/server/season-aired-results.js` so they remain available during backend
+outages. Record finalists separately from departures and give tied castaways
+the same finishing place. Keep outcomes in server-only modules, never in the
+client preseason facts or permanent prediction-code registry.
 Normal page and episode responses continue stripping all results before serialization.
 
 Switching back to **Cast guide** restores its alphabetical order and existing
@@ -204,6 +207,6 @@ its settings change.
 
 ## Runtime and dependency verification
 
-Use Node.js 26 (`nvm use`) and normal `npm install`. Run `npm run verify` before releasing. The app uses SvelteKit 3, Vercel's Node.js 26 runtime, and TypeScript 6.
+Use Node.js 26 (`nvm use`) and normal `npm install`. Run `npm run verify` before releasing. The app uses SvelteKit 3, Vercel's Node.js 26 runtime, and TypeScript 7. The Svelte content mapper in `jsconfig.json` lets the checker include `.svelte` files.
 
-`npm-check-updates` follows `.ncurc.json`: it respects peer dependencies and Node requirements. TypeScript 7 is held because the current SvelteKit and checker support TypeScript 6. Vercel Analytics stays at the generic, Kit 3 compatible version 1.3.2 while a compatible newer release is reviewed. Analytics uses explicit public-page navigation tracking and strips query strings and private routes.
+`npm-check-updates` follows `.ncurc.json` and respects peer dependencies and Node requirements. Vercel Analytics stays at the generic, Kit 3 compatible version 1.3.2 while a compatible newer release is reviewed. Analytics uses explicit public-page navigation tracking and strips query strings and private routes.

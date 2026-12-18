@@ -5,6 +5,7 @@ const departureLabels = new Map([
   ["voted_out", "Voted out"],
   ["pair_vote_out", "Voted out as a pair"],
   ["coin_flip", "Eliminated by coin flip"],
+  ["fire_making", "Lost fire-making challenge"],
   ["quit", "Quit"],
   ["medical_evacuation", "Medical evacuation"],
 ])

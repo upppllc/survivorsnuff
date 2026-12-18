@@ -205,6 +205,7 @@ test("revealed cast guides label verified departures in every grid and Letter mo
     { name: "Eli", result_order: 4, departure_reason: "pair_vote_out" },
     { name: "Fatima", result_order: 4, departure_reason: "pair_vote_out" },
     { name: "Grace", result_order: 3, departure_reason: "coin_flip" },
+    { name: "Hank", result_order: 4, departure_reason: "fire_making", is_on_jury: true },
     { name: "Zoë", result_order: 1, departure_reason: "quit" },
   ]
   for (const gridColumns of [3, 4, 5, 6, 7, 8]) {
@@ -212,7 +213,7 @@ test("revealed cast guides label verified departures in every grid and Letter mo
       const options = { season, castaways: people, gridColumns, fitLetter, measure }
       const hidden = measureCastawayImage(options)
       const hiddenText = hidden.operations.flatMap((operation) => operation.lines ?? []).join(" ")
-      assert.doesNotMatch(hiddenText, /Finish:|Quit|Medical evacuation|Voted out|Eliminated by coin flip|SECRET_DEPARTURE/)
+      assert.doesNotMatch(hiddenText, /Finish:|Quit|Medical evacuation|Voted out|Eliminated by coin flip|fire-making|SECRET_DEPARTURE/)
       const revealed = measureCastawayImage({ ...options, showSpoilers: true })
       const finishes = revealed.operations.filter((operation) => operation.type === "text" && operation.lines[0].startsWith("Finish:"))
       assert.deepEqual(finishes.map((operation) => operation.lines.join(" ")), [
@@ -223,6 +224,7 @@ test("revealed cast guides label verified departures in every grid and Letter mo
         "Finish: 4 · Voted out as a pair",
         "Finish: 4 · Voted out as a pair",
         "Finish: 3 · Eliminated by coin flip",
+        "Finish: 4 · Lost fire-making challenge · Jury member",
         "Finish: 1",
       ])
       assert.doesNotMatch(revealed.operations.flatMap((operation) => operation.lines ?? []).join(" "), /SECRET_DEPARTURE/)

@@ -15,11 +15,18 @@ cast announcement, not dynamically calculated current ages.
 - [Paramount+ season guide](https://www.paramountplus.com/sneak-peak/survivor-season-51-everything-to-know/): two-hour September 23 premiere and 90-minute weekly Wednesday episodes at 8 PM ET/PT, beginning September 30.
 - [CBS episode listing](https://www.paramountpressexpress.com/cbs-entertainment/shows/survivor/episodes/): episode 1, “Permanent Uncertainty,” September 23 at 8 PM.
 
-Tribe assignments, the finale date, total playing days, results, and contestant
-interview answers are not filled in without a verified source. No elimination
-rumors or invented biographies are included. State abbreviations are expanded
-for readability; CBS's published spelling “Charlestown” is retained for Maggie
+The preseason data omits tribe assignments, the finale date, total playing days,
+results, and contestant interview answers. State abbreviations are expanded
+for readability. CBS's published spelling “Charlestown” is retained for Maggie
 Nestor's residence.
+
+## Aired results
+
+The server-only `src/lib/server/season-aired-results.js` records departures,
+finishing places and jury votes separately from the preseason data. The
+[CBS episode guide](https://www.cbs.com/shows/survivor/episodes/51/) lists
+all 13 air dates and titles. The server module links to the episode recaps
+and finale sources, which contain spoilers.
 
 ## Preseason profiles
 
